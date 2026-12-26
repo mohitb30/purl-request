@@ -7,10 +7,15 @@ import { execFile } from "node:child_process";
 import { GitHub, validUser } from "./github.mjs";
 import { chat } from "./models.mjs";
 import { design } from "./agent.mjs";
+import { watch } from "./connectors.mjs";
 // /api/update pulls the newest version of this repository and nothing else, at most once a minute. The Sprite then restarts the service.
 
 const HERE = fileURLToPath(new URL(".", import.meta.url)), DATA = process.env.DATA || join(HERE, "data"), OWNER = process.env.OWNER || "mohitb30";
-const github = new GitHub(process.env.GITHUB_BASE || "https://api.github.com"), model = process.env.MODEL_BASE ? chat(process.env.MODEL_BASE, process.env.MODEL || "gemini-3.5-flash-lite") : null;
+const MODEL = process.env.MODEL || "gemini-3.5-flash-lite";
+let github = new GitHub(process.env.GITHUB_BASE || "https://api.github.com"), model = process.env.MODEL_BASE ? chat(process.env.MODEL_BASE, MODEL) : null;
+const wires = { github: watch("api.github.com", (base) => { github = new GitHub(base); }), model: watch("generativelanguage.googleapis.com", (base) => { model = chat(base, MODEL); }) };
+if (process.env.GITHUB_BASE) wires.github.state = "connected"; if (process.env.MODEL_BASE) wires.model.state = "connected";
+const wire = () => Promise.all([wires.github.check(), wires.model.check()]);
 const HOUR = 36e5, FRESH = Number(process.env.FRESH_HOURS || 6) * HOUR, DAILY = Number(process.env.DAILY_KNITS || 150);
 const file = (u) => join(DATA, `${u.toLowerCase()}.json`), load = async (u) => { try { return JSON.parse(await readFile(file(u), "utf8")); } catch { return null; } };
 const save = async (u, s) => { await mkdir(DATA, { recursive: true }); await writeFile(file(u) + ".tmp", JSON.stringify(s)); await rename(file(u) + ".tmp", file(u)); };
@@ -21,10 +26,10 @@ const view = (s) => ({ user: s.user, name: s.name, knitted: s.knitted, number: s
 
 async function knitFor(user, say) {
   const before = await load(user);
-  if (before && Date.now() - before.knitted < FRESH) { say("rest", "Still warm from the needles. Come back later for a new one."); return view(before); }
+  if (before && Date.now() - before.knitted < FRESH && (!model || before.wardrobe.at(-1).by === "agent")) { say("rest", "Still warm from the needles. Come back later for a new one."); return view(before); }
   const today = new Date().toISOString().slice(0, 10); if (today !== day) { day = today; knits = 0; }
   if (++knits > DAILY) throw Object.assign(new Error("The knitter's hands hurt. More sweaters tomorrow."), { code: 429 });
-  say("start", `Casting on for ${user}`);
+  say("start", `Casting on for ${user}`); await wire();
   const [activity, loose] = await Promise.all([github.activity(user), github.looseEnds(user)]), s = before || { user: activity.user, wardrobe: [], ends: [], darned: [] };
   // an end that was loose last time and is not any more has been mended: it gets a patch, and keeps it for a month
   const open = new Set(loose.ends.map((e) => e.id)); if (loose.complete) for (const e of s.ends) if (!open.has(e.id) && !s.darned.some((d) => d.id === e.id)) { s.darned.push({ ...e, at: Date.now() }); say("darn", `Darned the hole for "${e.title}". Well done.`); }
@@ -50,7 +55,7 @@ export const server = createServer(async (req, res) => {
   try {
     if (req.method !== "GET" && req.method !== "HEAD") return send(res, 405, { error: "Only GET." });
     if (url.pathname.startsWith("/api/") && !validUser(user)) return send(res, 400, { error: "That is not a GitHub username." });
-    if (url.pathname === "/api/shop") { const n = (await readdir(DATA).catch(() => [])).filter((f) => f.endsWith(".json")).length; return send(res, 200, { owner: OWNER, customers: n, agent: !!model, gateway: !!process.env.GITHUB_BASE }); }
+    if (url.pathname === "/api/shop") { wire(); const n = (await readdir(DATA).catch(() => [])).filter((f) => f.endsWith(".json")).length; return send(res, 200, { owner: OWNER, customers: n, agent: !!model, connectors: { github: wires.github.state, model: wires.model.state } }); }
     if (url.pathname === "/api/sweater") { const s = await load(user); return s ? send(res, 200, view(s)) : send(res, 404, { error: "Nothing knitted yet." }); }
     if (url.pathname === "/api/knit") {
       res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", "x-accel-buffering": "no" }); const put = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
@@ -63,4 +68,4 @@ export const server = createServer(async (req, res) => {
     return send(res, 200, await readFile(SHARED.has(p) ? join(HERE, p) : join(HERE, "public", p)), TYPES[extname(p)] || "application/octet-stream");
   } catch (e) { return send(res, e.code === "ENOENT" ? 404 : 500, { error: e.code === "ENOENT" ? "Not here." : "Something came unstuck." }); }
 });
-if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(Number(process.env.PORT || 8080), "0.0.0.0", () => console.log("Purl Request is open", { owner: OWNER, model: !!model }));
+if (process.argv[1] === fileURLToPath(import.meta.url)) server.listen(Number(process.env.PORT || 8080), "0.0.0.0", () => { console.log("Purl Request is open", { owner: OWNER }); wire().then(() => console.log("Connectors", { github: wires.github.state, model: wires.model.state })); });

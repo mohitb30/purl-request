@@ -19,7 +19,7 @@ It remembers: past sweaters, open ends and darned holes live on the Sprite's dis
 
 ## Connectors, and no keys
 
-The program holds no credentials. `sprite/start.sh` asks the Sprite for two connectors by host name and uses their gateway addresses:
+The program holds no credentials. `connectors.mjs` asks the Sprite for two connectors by host name and uses their gateway addresses:
 
 | Connector | Host | What it can do |
 | --- | --- | --- |

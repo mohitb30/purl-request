@@ -27,3 +27,10 @@ test("an order, a second one while it is warm, and a darned hole the next day", 
   const one = await order("robin"); assert.equal(one.at(-1).event, "done"); assert.equal(one.at(-1).data.sweater.holes.length, 4); const two = await order("robin"); assert.match(two[0].data.text, /Still warm/);
   const f = join(dir, "robin.json"), s = JSON.parse(await readFile(f, "utf8")); s.knitted -= 9 * 36e5; await writeFile(f, JSON.stringify(s)); world.mended = true; const next = (await order("robin")).at(-1).data; world.mended = false; assert.equal(next.number, 2); assert.equal(next.sweater.darns[0].title, "Fix off-by-one in lamb counter"); assert.equal(next.sweater.holes.length, 3); });
 test("the shop door: bad names, unknown people, files outside, other methods", async () => { assert.equal((await fetch(`${at}/api/knit?user=${encodeURIComponent("../x")}`)).status, 400); assert.equal((await order("nobody")).at(-1).event, "fail"); assert.equal((await fetch(`${at}/server.mjs`)).status, 404); assert.equal((await fetch(`${at}/..%2fserver.mjs`)).status, 404); assert.equal((await fetch(at, { method: "POST" })).status, 405); assert.equal((await fetch(`${at}/sweater.mjs`)).status, 200); });
+
+test("a connector is found late, used once found, and never keeps anyone waiting twice", async () => {
+  const { find, watch } = await import("../connectors.mjs"); const says = (out) => (c, a, o, cb) => { cb(null, out); };
+  assert.deepEqual(await find("x", says('{"match":"connected","connector":{"gateway_base_url":"http://gw"}}')), { state: "connected", base: "http://gw" });
+  assert.deepEqual(await find("x", says('{"match":"restricted","connector":{}}')), { state: "restricted", base: "" }); assert.deepEqual(await find("x", says("not json")), { state: "unknown", base: "" });
+  let n = 0, got = ""; const answers = [{ state: "none", base: "" }, { state: "connected", base: "http://gw" }], w = watch("x", (b) => { got = b; }, async () => answers[n++]);
+  await w.check(); await w.check(); assert.equal(n, 1); w.at = 0; await w.check(); assert.equal(got, "http://gw"); w.at = 0; await w.check(); assert.equal(n, 2); });
