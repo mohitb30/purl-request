@@ -1,0 +1,179 @@
+// Every motif is 11 rows tall. '.' is background; a, b, c are the band's three yarns.
+export const MOTIFS = {
+  reindeer: { for: "a merge: it carried something home", px: `
+.a...a.....
+.aa.aa.....
+..aaa......
+.aaab......
+baaaa......
+..aaaaaaaa.
+...aaaaaaaa
+...aaaaaaa.
+...aa..aa..
+...a...a...
+...a...a...` },
+  tree: { for: "steady pushes: it kept growing", px: `
+.....c.....
+.....a.....
+....aaa....
+...aabaa...
+....aaa....
+...abaaa...
+..aaaaaba..
+...aaaaa...
+..abaaaaa..
+.aaaaabaaa.
+.....b.....` },
+  bug: { for: "an issue or a bug report", px: `
+..a.....a..
+...a...a...
+....aaa....
+a..aabaa..a
+.a.aabaa.a.
+..aaabaaa..
+aaabaabaaa.
+..aaabaaa..
+.a.aabaa.a.
+a..aabaa..a
+....aaa....` },
+  rocket: { for: "a release", px: `
+.....a.....
+....aaa....
+....aba....
+...aabaa...
+...aaaaa...
+...aabaa...
+..aaaaaaa..
+.aa.aaa.aa.
+.a..aaa..a.
+....ccc....
+.....c.....` },
+  gift: { for: "a new repository", px: `
+...cc.cc...
+..c..c..c..
+...ccccc...
+aaaaabaaaaa
+aaaaabaaaaa
+bbbbbbbbbbb
+aaaaabaaaaa
+aaaaabaaaaa
+aaaaabaaaaa
+aaaaabaaaaa
+aaaaabaaaaa` },
+  mug: { for: "a review: somebody read all of it", px: `
+..c..c.....
+...c..c....
+..c..c.....
+aaaaaaaa...
+abbbbbbaaa.
+aaaaaaaa..a
+aabababa..a
+aababaaa..a
+aaaaaaaaaa.
+aaaaaaaa...
+.aaaaaa....` },
+  star: { for: "a star given or received", px: `
+.....a.....
+.....a.....
+....aaa....
+....aba....
+aaaaabaaaaa
+.aabbbbbaa.
+..aabbbaa..
+...abbba...
+..aabbbaa..
+..aaa.aaa..
+.aa.....aa.` },
+  snowman: { for: "a quiet week", px: `
+...aaaa....
+..aaaaaa...
+...bbbb....
+...bcab....
+....bbb....
+.aaaaaaaa..
+..bbbbbb...
+.bbbabbbb..
+.bbbbbbbb..
+.bbbabbbb..
+..bbbbbb...` },
+  duck: { for: "talking a problem through", px: `
+....aaa....
+...aaaaa...
+...abaaacc.
+...aaaaacc.
+....aaa....
+a...aaaa...
+aa.aaaaaaa.
+aaaaabbaaa.
+.aaaabbbaa.
+..aaaaaaa..
+...aaaaa...` },
+  floppy: { for: "docs and backups", px: `
+aaaaaaaaaa.
+aabbbbbaaaa
+aabbbbcaaaa
+aabbbbcaaaa
+aaaaaaaaaaa
+aaaaaaaaaaa
+aabbbbbbbaa
+aabcccccbaa
+aabbbbbbbaa
+aabcccccbaa
+aabbbbbbbaa` },
+  pudding: { for: "many small things in one lump", px: `
+....c.cc...
+...cc.c....
+....bbb....
+..bbbbbbb..
+.bbabbbabb.
+.babaaabaa.
+.aaaaacaaa.
+aacaaaaaaaa
+aaaaacaaaaa
+.aaaaaaaca.
+..aaaaaaa..` },
+  bell: { for: "a comment that woke somebody", px: `
+.....b.....
+....aaa....
+...aaaaa...
+...abaaa...
+...abaaa...
+..aabaaaa..
+..aabaaaa..
+..aaaaaaa..
+.aaaaaaaaa.
+bbbbbbbbbbb
+.....c.....` },
+  cat: { for: "a fork: it does what it wants", px: `
+a...a......
+aa.aa......
+aaaaa....a.
+abaab.....a
+aaaaa.....a
+.aca......a
+..aaaaaa.a.
+..aaaaaaaa.
+..aaaaaaa..
+..a.a.a.a..
+..a.a.a.a..` },
+  skull: { for: "something deleted", px: `
+..aaaaaaa..
+.aaaaaaaaa.
+aaaaaaaaaaa
+aabbaaabbaa
+aabbaaabbaa
+aaaaabaaaaa
+.aaabbbaaa.
+..aaaaaaa..
+..a.a.a.a..
+..a.a.a.a..
+...aaaaa...` },
+};
+for (const m of Object.values(MOTIFS)) { m.rows = m.px.trim().split("\n"); m.w = Math.max(...m.rows.map((r) => r.length)); delete m.px; }
+
+// Yarns, named the way a catalogue would. Real yarn comes in all of these, sadly.
+export const YARNS = {
+  "Santa Red": "#c8102e", "Radioactive Holly": "#00a651", "Tinsel": "#d8dde3", "Eggnog": "#f6e7b4", "Highlighter": "#e6ff2b", "Hot Fuchsia": "#ff1f8f",
+  "Traffic Cone": "#ff6a13", "Swimming Pool": "#16c2d5", "Grape Soda": "#6b2fa0", "Midnight Mass": "#14213d", "Gravy": "#6b3f22", "Bubblegum": "#ffa6d1",
+  "Snowdrift": "#fbfbf7", "Mustard Stain": "#d99a00", "Pond": "#2f6f5e", "Coal": "#23201f",
+};

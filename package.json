@@ -1,0 +1,1 @@
+{ "name": "purl-request", "version": "1.0.0", "private": true, "type": "module", "description": "An agent that knits you an ugly sweater out of your week on GitHub.", "scripts": { "start": "node server.mjs", "test": "node --test test/purl.test.mjs" }, "engines": { "node": ">=20" }, "license": "MIT" }

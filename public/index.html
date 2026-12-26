@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Purl Request: your GitHub, knitted. Badly.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="An agent that knits you an ugly sweater out of your week on GitHub. Stale pull requests become moth holes.">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <p class="season">Winter ’26 catalogue · page <span id="page-no">1</span></p>
+    <h1>Purl Request</h1>
+    <p class="strap">Your GitHub, knitted. Badly.</p>
+  </header>
+  <main>
+    <div class="left">
+    <section class="portrait" aria-label="The sweater">
+      <canvas id="portrait" width="1720" height="1600" role="img" aria-label="Portrait of the sweater"></canvas>
+      <div id="tag" role="status" hidden></div>
+      <div class="under"><button id="save" type="button">Keep the portrait</button><a id="chart" class="button" href="/chart">Knit it for real</a></div>
+    </section>
+  <section class="order">
+    <form id="order"><h2>Order yours</h2><p>Your GitHub username is all we need. We read public activity only.</p>
+      <div class="field"><label for="user">GitHub username</label><input id="user" name="user" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="39" required><button type="submit">Knit me one</button></div><p id="order-note" role="alert"></p></form>
+    <div class="bench"><h2>On the needles</h2><ol id="log"><li>The knitter is waiting for an order.</li></ol></div>
+  </section>
+    </div>
+    <section class="copy">
+      <p class="item">Item <span id="item"></span> · knitted for <a id="who" rel="noopener"></a></p>
+      <h2 id="name">Casting on…</h2>
+      <p id="blurb"></p>
+      <div class="ugly" id="ugly" hidden><div class="dial"><b id="score"></b><span>ugly, out of 100</span></div><ul id="parts"></ul></div>
+      <h3>What it remembers</h3>
+      <ol id="bands"></ol>
+      <h3 id="loose-title">Moth holes</h3>
+      <div id="loose"></div>
+    </section>
+  </main>
+  <footer><p>The knitter is an agent on a <a href="https://sprites.dev">Fly.io Sprite</a>. It reads public GitHub activity and talks to its model through Sprites connectors, so it never holds a key and cannot see anything private. It knits again every night: fix a loose end and the hole is darned by morning; stop pushing and the hem comes undone.</p><p>Hack-mas 2026 · <a href="https://github.com/mohitb30/purl-request">the pattern (source)</a> · Not affiliated with GitHub, or with taste.</p></footer>
+</div>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
