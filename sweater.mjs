@@ -32,15 +32,19 @@ const loud = (y) => { const c = rgb(y); return (Math.max(...c) - Math.min(...c))
 /** How ugly it is, out of 100, and what is holding it back. This is counting, not opinion: the model has to earn it. */
 export function ugliness(d) {
   const used = new Set([d.ribbing, d.sleeves.a, d.sleeves.b, ...d.bands.flatMap((b) => [b.ground, ...b.yarns])]), motifs = new Set(d.bands.map((b) => b.motif)), trims = new Set(d.trims || []);
-  let clash = 0; for (let i = 1; i < d.bands.length; i++) { const [p, q] = [d.bands[i - 1].ground, d.bands[i].ground]; clash += p === q ? 0 : 0.35 + 0.65 * ((loud(p) + loud(q)) / 2) * Math.min(1, far(p, q) * 1.6); } clash /= d.bands.length - 1;
+  const clashOf = (g) => { let c = 0; for (let i = 1; i < g.length; i++) { const [p, q] = [g[i - 1], g[i]]; c += p === q ? 0 : 0.35 + 0.65 * ((loud(p) + loud(q)) / 2) * Math.min(1, far(p, q) * 1.6); } return c / (g.length - 1); };
+  const grounds = d.bands.map((b) => b.ground), clash = clashOf(grounds);
+  // the one change of ground that would hurt the eyes most
+  let swap = null; grounds.forEach((g, i) => { for (const y of Object.keys(YARNS)) if (y !== g && y !== d.sleeves.a) { const c = clashOf(grounds.with(i, y)); if (!swap || c > swap.c) swap = { c, i, y }; } });
+  const missing = ["lights", "pompoms", "bells", "tinsel"].filter((t) => !trims.has(t)), twice = grounds.indexOf(d.sleeves.a);
   const parts = [
-    ["colour clash", 34, clash, "put two loud grounds next to each other"],
+    ["colour clash", 34, clash, `${grounds[swap.i]} is too polite in band ${swap.i + 1}, try ${swap.y}`],
     ["number of yarns", 18, Math.min(1, used.size / 11), "use more different yarns"],
     ["variety of motifs", 16, motifs.size / BODY.bands, "stop repeating motifs"],
-    ["trimmings", 20, Math.min(1, trims.size / 4), "add lights, pompoms, bells or tinsel"],
-    ["sleeves that don't match", 12, d.bands.some((b) => b.ground === d.sleeves.a) ? 0.3 : 1, "give the sleeves a main yarn that no band uses"],
+    ["trimmings", 20, Math.min(1, trims.size / 4), `it has no ${missing.join(" or ")}`],
+    ["sleeves that don't match", 12, d.bands.some((b) => b.ground === d.sleeves.a) ? 0.3 : 1, `the sleeves match band ${twice + 1}, give them a main yarn that no band uses`],
   ];
-  return { score: Math.round(parts.reduce((s, [, w, v]) => s + w * v, 0)), parts: parts.map(([name, of, v]) => ({ name, got: Math.round(of * v), of })), advice: parts.filter(([, w, v]) => w * (1 - v) > 3).map(([, , , a]) => a) };
+  return { score: Math.round(parts.reduce((s, [, w, v]) => s + w * v, 0)), parts: parts.map(([name, of, v]) => ({ name, got: Math.round(of * v), of })), advice: parts.filter(([, w, v]) => w * (1 - v) > 3).sort((a, b) => b[1] * (1 - b[2]) - a[1] * (1 - a[2])).map(([, , , a]) => a) };
 }
 
 /** Is there a stitch here? The front is shaped at the shoulders and scooped at the neck. */

@@ -16,7 +16,7 @@ let github = new GitHub(process.env.GITHUB_BASE || "https://api.github.com"), mo
 const wires = { github: watch("api.github.com", (base) => { github = new GitHub(base); }), model: watch("generativelanguage.googleapis.com", (base) => { model = chat(base, MODEL); }) };
 if (process.env.GITHUB_BASE) wires.github.state = "connected"; if (process.env.MODEL_BASE) wires.model.state = "connected";
 const wire = () => Promise.all([wires.github.check(), wires.model.check()]);
-const HOUR = 36e5, FRESH = Number(process.env.FRESH_HOURS || 6) * HOUR, DAILY = Number(process.env.DAILY_KNITS || 150);
+const HOUR = 36e5, FRESH = Number(process.env.FRESH_HOURS || 1) * HOUR, DAILY = Number(process.env.DAILY_KNITS || 150);
 const file = (u) => join(DATA, `${u.toLowerCase()}.json`), load = async (u) => { try { return JSON.parse(await readFile(file(u), "utf8")); } catch { return null; } };
 const save = async (u, s) => { await mkdir(DATA, { recursive: true }); await writeFile(file(u) + ".tmp", JSON.stringify(s)); await rename(file(u) + ".tmp", file(u)); };
 const busy = new Map(); let day = "", knits = 0, updated = 0;

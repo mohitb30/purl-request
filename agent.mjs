@@ -30,7 +30,7 @@ export async function design({ activity, ends, wardrobe = [], model, say = () =>
   if (model) try {
     const messages = [{ role: "system", content: SYSTEM }, { role: "user", content: `The customer is ${activity.user} on GitHub. Yarns: ${Object.keys(YARNS).join(", ")}. Motifs: ${Object.entries(MOTIFS).map(([k, m]) => `${k} (${m.for})`).join("; ")}. Please knit their sweater.` }];
     for (let turn = 0, swatches = 0; turn < 9; turn++) {
-      const m = await model(messages, TOOLS); messages.push(m);
+      const m = await model(messages, TOOLS, () => say("rest", "Rethreading the needle. One moment.")); messages.push(m);
       if (!m.tool_calls?.length) { messages.push({ role: "user", content: "Use the tools: swatch the design, then send it." }); continue; }
       for (const c of m.tool_calls) {
         let args = {}, out; try { args = JSON.parse(c.function.arguments || "{}"); } catch { out = { error: "That was not valid JSON." }; }
@@ -53,7 +53,7 @@ export async function design({ activity, ends, wardrobe = [], model, say = () =>
       }
     }
     if (best) { say("send", `Out of time. Posted "${best.design.name}", ugliness ${best.score}`); return { ...best, by: "agent" }; }
-  } catch (e) { say("oops", best ? "The knitter was called away, so the last swatch goes out" : "The knitter is on a tea break, so this one is from the house pattern"); if (best) return { ...best, by: "agent" }; }
+  } catch (e) { console.error("knitter:", e.message); say("oops", best ? "The knitter was called away, so the last swatch goes out" : "The knitter is on a tea break, so this one is from the house pattern"); if (best) return { ...best, by: "agent" }; }
   const d = housePattern(activity, wardrobe.length), u = ugliness(d); say("send", `Posted "${d.name}", ugliness ${u.score}`); return { design: d, score: u.score, parts: u.parts, by: "house pattern" };
 }
 
